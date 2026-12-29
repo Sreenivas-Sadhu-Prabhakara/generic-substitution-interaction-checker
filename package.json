@@ -1,0 +1,6 @@
+{
+  "name": "generic-substitution-interaction-checker",
+  "private": true,
+  "license": "MIT",
+  "scripts": { "test": "node --test" }
+}

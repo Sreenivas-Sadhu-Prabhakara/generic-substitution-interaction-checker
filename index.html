@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+  <title>Generic substitution &amp; interaction checker · Open MSME</title>
+  <meta name="description" content="Check two or more drugs against your own interaction reference, and find the Jan Aushadhi generic for a brand with the rupee price difference per tablet. Free, offline, for clinics and pharmacies in India.">
+  <meta name="color-scheme" content="light dark">
+  <meta property="og:title" content="Generic substitution &amp; interaction checker · Open MSME">
+  <meta property="og:description" content="Interaction warnings from your own reference data, and the Jan Aushadhi generic for a brand with the price difference.">
+  <meta property="og:type" content="website">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/accent.css">
+  <link rel="stylesheet" href="assets/tool.css">
+  <script src="assets/theme-init.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap">
+      <a class="brand" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">
+        <span class="dot"></span><b>Open MSME</b><span class="tag">generic &amp; interaction check</span>
+      </a>
+      <span class="sp"></span>
+      <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+      <button class="themer" data-themer type="button">Theme</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="wrap">
+        <div class="eyebrow">Health · India</div>
+        <h1>Generic substitution &amp; interaction checker</h1>
+        <p class="lede">Type two or more drugs to see the interactions recorded in your reference data, or type a brand to see its molecule, the matching Jan Aushadhi generic and the rupee difference.</p>
+        <div class="who">
+          <span class="pill">Clinics &amp; pharmacies</span>
+          <span class="pill reg">PMBJP · generic-name prescribing</span>
+        </div>
+        <p class="note scope"><strong>This tool ships no interaction data and no prices.</strong> It checks only what you enter in <em>Your data</em>, each record with its source. A pair with no record is <em>not</em> shown as safe. It is an aid to your own judgement, not a clinical decision system.</p>
+        <p class="fine" id="data-status" role="status"></p>
+        <p class="fine bad" id="storage-error" role="alert"></p>
+      </div>
+    </section>
+
+    <div class="wrap">
+      <div class="tabs" role="tablist" aria-label="Sections">
+        <button type="button" role="tab" id="tab-ix" aria-controls="p-ix" aria-selected="true">Interactions</button>
+        <button type="button" role="tab" id="tab-sub" aria-controls="p-sub" aria-selected="false" tabindex="-1">Generic substitute</button>
+        <button type="button" role="tab" id="tab-data" aria-controls="p-data" aria-selected="false" tabindex="-1">Your data</button>
+        <button type="button" role="tab" id="tab-about" aria-controls="p-about" aria-selected="false" tabindex="-1">How it works</button>
+      </div>
+
+      <!-- Interactions -->
+      <section class="panel" role="tabpanel" id="p-ix" aria-labelledby="tab-ix">
+        <div class="cols calc">
+          <section class="card" aria-labelledby="h-ix">
+            <h2 id="h-ix">Drugs to check together</h2>
+            <form id="ix-form">
+              <div class="field">
+                <label for="ix-drugs">One drug per line <span class="hint">brand name or molecule, as in your data</span></label>
+                <textarea id="ix-drugs" rows="6" spellcheck="false" autocomplete="off" placeholder="Brand name&#10;Molecule name&#10;…"></textarea>
+              </div>
+              <div class="btnrow">
+                <button class="btn primary" type="submit">Check</button>
+                <button class="btn ghost" type="button" id="ix-clear">Clear</button>
+              </div>
+            </form>
+            <p class="fine">Pairs inside one combination product are not checked against each other. What you type here is not saved.</p>
+          </section>
+          <section class="card" aria-labelledby="h-ix-out" aria-live="polite">
+            <h2 id="h-ix-out">Result</h2>
+            <div id="ix-out"><p class="fine">Enter at least two drugs and press Check.</p></div>
+            <div class="btnrow"><button class="btn ghost" type="button" data-print>Print / Save PDF</button></div>
+          </section>
+        </div>
+      </section>
+
+      <!-- Generic substitute -->
+      <section class="panel" role="tabpanel" id="p-sub" aria-labelledby="tab-sub" hidden>
+        <div class="cols calc">
+          <section class="card" aria-labelledby="h-sub">
+            <h2 id="h-sub">Brand to replace</h2>
+            <form id="sub-form">
+              <div class="field">
+                <label for="sub-brand">Brand name <span class="hint">as in your data</span></label>
+                <input type="text" id="sub-brand" list="brand-list" autocomplete="off" spellcheck="false">
+                <datalist id="brand-list"></datalist>
+              </div>
+              <div class="field">
+                <label for="sub-qty">Quantity to compare <span class="hint">units, e.g. tablets — set to the brand's pack size when you pick a brand</span></label>
+                <input type="text" id="sub-qty" inputmode="numeric" autocomplete="off">
+              </div>
+              <div class="btnrow"><button class="btn primary" type="submit">Find generic</button></div>
+            </form>
+            <p class="fine">Whether a substitution may be dispensed is the prescriber's and pharmacist's decision under the rules that apply to you. This tool only compares what your data says.</p>
+          </section>
+          <section class="card" aria-labelledby="h-sub-out" aria-live="polite">
+            <h2 id="h-sub-out">Result</h2>
+            <div id="sub-out"><p class="fine">Type a brand from your data and press Find generic.</p></div>
+            <div class="btnrow"><button class="btn ghost" type="button" data-print>Print / Save PDF</button></div>
+          </section>
+        </div>
+      </section>
+
+      <!-- Your data -->
+      <section class="panel" role="tabpanel" id="p-data" aria-labelledby="tab-data" hidden>
+        <p class="note">Saved in <strong>this browser only</strong>, on this device. Other devices and other browsers do not see it and nothing syncs. Anyone who can open this browser profile can read it. Keep a backup file.</p>
+        <div class="cols calc">
+          <section class="card" aria-labelledby="h-pf">
+            <h2 id="h-pf">Product <span class="hint" id="pf-mode">new</span></h2>
+            <form id="p-form" novalidate>
+              <div class="field">
+                <label for="pf-kind">Kind</label>
+                <select id="pf-kind">
+                  <option value="brand">Brand (branded product)</option>
+                  <option value="janaushadhi">Jan Aushadhi generic</option>
+                </select>
+              </div>
+              <div class="field"><label for="pf-name">Name <span class="hint">brand name, or the generic name as listed</span></label><input type="text" id="pf-name" autocomplete="off"></div>
+              <div class="row2">
+                <div class="field"><label for="pf-code">Code <span class="hint">e.g. Jan Aushadhi drug code, optional</span></label><input type="text" id="pf-code" autocomplete="off"></div>
+                <div class="field"><label for="pf-maker">Maker <span class="hint">optional</span></label><input type="text" id="pf-maker" autocomplete="off"></div>
+              </div>
+              <div class="field"><label for="pf-comp">Composition <span class="hint">molecule strength unit, joined by +</span></label><input type="text" id="pf-comp" autocomplete="off" spellcheck="false" placeholder="Molecule 500 mg + Other molecule 125 mg"></div>
+              <div class="row2">
+                <div class="field"><label for="pf-form">Dosage form</label><input type="text" id="pf-form" autocomplete="off" placeholder="Tablet"></div>
+                <div class="field"><label for="pf-packunit">Pack counted in</label><input type="text" id="pf-packunit" autocomplete="off" placeholder="tablet"></div>
+              </div>
+              <div class="row2">
+                <div class="field"><label for="pf-pack">Units per pack</label><input type="text" id="pf-pack" inputmode="numeric" autocomplete="off" placeholder="10"></div>
+                <div class="field"><label for="pf-mrp">MRP per pack <span class="hint">₹, as printed or listed</span></label><div class="inp has-pre"><span class="pre">₹</span><input type="text" id="pf-mrp" inputmode="decimal" autocomplete="off" placeholder="0.00"></div></div>
+              </div>
+              <div class="row2">
+                <div class="field"><label for="pf-date">Price as on</label><input type="date" id="pf-date"></div>
+                <div class="field"><label for="pf-source">Price source</label><input type="text" id="pf-source" autocomplete="off" placeholder="Pack label / PMBJP list of date"></div>
+              </div>
+              <ul class="errs" id="pf-errs" role="alert"></ul>
+              <div class="btnrow">
+                <button class="btn primary" type="submit">Save product</button>
+                <button class="btn ghost" type="button" id="pf-cancel" hidden>Cancel edit</button>
+              </div>
+            </form>
+          </section>
+          <section class="card" aria-labelledby="h-if">
+            <h2 id="h-if">Interaction record <span class="hint" id="if-mode">new</span></h2>
+            <form id="i-form" novalidate>
+              <div class="row2">
+                <div class="field"><label for="if-a">Molecule A</label><input type="text" id="if-a" autocomplete="off" spellcheck="false"></div>
+                <div class="field"><label for="if-b">Molecule B</label><input type="text" id="if-b" autocomplete="off" spellcheck="false"></div>
+              </div>
+              <div class="field">
+                <label for="if-sev">Severity <span class="hint">as your reference grades it</span></label>
+                <select id="if-sev">
+                  <option value="">Choose…</option>
+                  <option value="contraindicated">Contraindicated / avoid</option>
+                  <option value="major">Major</option>
+                  <option value="moderate">Moderate</option>
+                  <option value="minor">Minor</option>
+                  <option value="unspecified">Severity not stated</option>
+                </select>
+              </div>
+              <div class="field"><label for="if-effect">Effect <span class="hint">what the interaction does</span></label><textarea id="if-effect" rows="2"></textarea></div>
+              <div class="field"><label for="if-advice">Advice <span class="hint">optional: what your reference says to do</span></label><textarea id="if-advice" rows="2"></textarea></div>
+              <div class="row2">
+                <div class="field"><label for="if-source">Source <span class="hint">reference, edition</span></label><input type="text" id="if-source" autocomplete="off"></div>
+                <div class="field"><label for="if-date">Source date</label><input type="date" id="if-date"></div>
+              </div>
+              <ul class="errs" id="if-errs" role="alert"></ul>
+              <div class="btnrow">
+                <button class="btn primary" type="submit">Save record</button>
+                <button class="btn ghost" type="button" id="if-cancel" hidden>Cancel edit</button>
+              </div>
+            </form>
+          </section>
+        </div>
+
+        <section class="card block" aria-labelledby="h-recs">
+          <h2 id="h-recs">Records</h2>
+          <div class="field"><label for="rec-filter">Show records containing</label><input type="text" id="rec-filter" autocomplete="off"></div>
+          <h3 class="sub" id="h-prods">Products</h3>
+          <ul class="recs" id="prod-list" aria-labelledby="h-prods"></ul>
+          <h3 class="sub" id="h-inters">Interaction records</h3>
+          <ul class="recs" id="inter-list" aria-labelledby="h-inters"></ul>
+        </section>
+
+        <section class="card block" aria-labelledby="h-io">
+          <h2 id="h-io">Import and backup</h2>
+          <p class="fine">CSV import uses <strong>this tool's own layout</strong> (below and in <em>How it works</em>). It is not the PMBJP product-list format: copy the columns across. A file with any bad row imports nothing.</p>
+          <div class="row2">
+            <div class="field">
+              <label for="csv-layout">CSV holds</label>
+              <select id="csv-layout">
+                <option value="products">Products</option>
+                <option value="interactions">Interaction records</option>
+              </select>
+            </div>
+            <div class="field"><label for="csv-file">CSV file</label><input type="file" id="csv-file" accept=".csv,text/csv"></div>
+          </div>
+          <p class="fine">First row must be exactly: <code id="csv-head"></code></p>
+          <div class="btnrow">
+            <button class="btn ghost" type="button" id="backup">Download backup (JSON)</button>
+            <label class="btn ghost filebtn" for="restore-file">Restore backup…</label>
+            <input type="file" id="restore-file" class="sr" accept=".json,application/json">
+            <button class="btn ghost" type="button" id="wipe">Delete all data</button>
+          </div>
+          <div id="io-msg" role="status" aria-live="polite"></div>
+        </section>
+      </section>
+
+      <!-- How it works -->
+      <section class="panel prose wide" role="tabpanel" id="p-about" aria-labelledby="tab-about" hidden>
+        <h2>What it checks</h2>
+        <p><strong>Interactions.</strong> Each line you type is matched to a product or a molecule in your data, ignoring case, spaces and punctuation. A product expands to all its molecules. Every pair of molecules from different lines is then looked up in your interaction records. Each pair gets one of three answers:</p>
+        <ul>
+          <li><strong>Recorded</strong> — your data has a record for this pair; it is shown with its severity, effect, advice, source and source date.</li>
+          <li><strong>Not checked</strong> — at least one of the two molecules does not appear in any interaction record, so the tool knows nothing about it.</li>
+          <li><strong>No record in your data</strong> — both molecules appear in other records, but not this pair. This is <em>not</em> evidence that the pair is safe.</li>
+        </ul>
+        <p>A name that is not recognised, or that matches two products with different compositions, is listed and not checked. Near-identical names (a typo, a salt name such as "hydrochloride", a shared first word) are shown beside the result, because the tool will not guess that they are the same molecule. The same molecule arriving from two lines (two brands of one molecule) is flagged as a duplicate.</p>
+        <p><strong>Generic substitute.</strong> A Jan Aushadhi product is listed as a substitute only when it has exactly the same molecules, the same strength of each (0.5 g equals 500 mg, 125 mg/5 ml equals 25 mg/ml), the same dosage form (word order, plurals and an IP/BP/USP tag are ignored) and a pack counted in the same unit. Anything that shares a molecule but differs is listed as <em>not equivalent</em>, with the reason, and is never priced.</p>
+        <h2>The price difference</h2>
+        <p>Prices are compared per unit, because packs differ. For a quantity of <code>Q</code> units: brand cost = <code>Q × brand MRP ÷ brand pack size</code>, generic cost = <code>Q × generic MRP ÷ generic pack size</code>. Each is rounded half away from zero to the paisa and then subtracted. The percentage is <code>1 − (generic price per unit ÷ brand price per unit)</code>, to one decimal place. A difference that is real but rounds to ₹0.00 says so. Each price is shown with its date, its age in days and its source.</p>
+        <h3>Worked example (made up)</h3>
+        <p>The names and prices here are invented to show the arithmetic. Brand "Examplon 650", composition <code>Examplol 650 mg</code>, tablet, 15 per pack, MRP ₹32.00. Jan Aushadhi "Examplol Tablets IP 650 mg", composition <code>Examplol 0.65 g</code>, tablet, 10 per pack, MRP ₹9.50. For Q = 15 tablets: brand ₹32.00; generic 15 × 9.50 ÷ 10 = ₹14.25; difference ₹17.75. Per tablet ₹2.13 against ₹0.95; saving 1 − 0.95 ÷ 2.1333 = 55.5%.</p>
+        <h2>Rules and sources</h2>
+        <div class="tablewrap" tabindex="0" role="region" aria-label="Rules and sources table">
+          <table class="breakdown rules">
+            <thead><tr><th>Rule</th><th>What this tool does with it</th><th>Source, checked 29 Dec 2026</th></tr></thead>
+            <tbody>
+              <tr><td data-label="Rule">Pradhan Mantri Bhartiya Janaushadhi Pariyojana (PMBJP), Department of Pharmaceuticals</td><td data-label="What this tool does with it">Jan Aushadhi products and their MRPs are yours to enter from the current PMBJP product list. The tool ships no list and no prices: they change, and no current figure could be confirmed for this release.</td><td data-label="Source"><a href="https://pharma-dept.gov.in/janaushadhi-scheme">pharma-dept.gov.in — Janaushadhi scheme</a>; product search at janaushadhi.gov.in</td></tr>
+              <tr><td data-label="Rule">Indian Medical Council (Professional Conduct, Etiquette and Ethics) Regulations, 2002</td><td data-label="What this tool does with it">Background only: doctors are expected to prescribe by generic name. The tool does not judge whether any prescription complies.</td><td data-label="Source">Reported in force again after the 2023 regulations were held in abeyance (next row)</td></tr>
+              <tr><td data-label="Rule">NMC Registered Medical Practitioner (Professional Conduct) Regulations, 2023</td><td data-label="What this tool does with it">Held in abeyance by NMC on 23 Aug 2023 "till further Gazette Notification". Not applied. Check NMC for any later notification.</td><td data-label="Source"><a href="https://theprint.in/india/amid-row-over-generic-drug-prescription-rule-nmc-puts-new-conduct-norms-for-doctors-on-hold/1729315">ThePrint, Aug 2023</a></td></tr>
+              <tr><td data-label="Rule">Drug interactions</td><td data-label="What this tool does with it">No data shipped. Every record is yours, from a reference you name, with its edition date.</td><td data-label="Source">Your reference</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h2>CSV layout (this tool's own)</h2>
+        <p>Products: <code>kind,name,code,maker,composition,form,pack_units,pack_unit,mrp,price_date,source</code> — kind is <code>brand</code> or <code>janaushadhi</code>; composition as <code>Molecule 500 mg + Other 125 mg</code>; mrp in rupees per pack; dates as YYYY-MM-DD.</p>
+        <p>Interaction records: <code>drug_a,drug_b,severity,effect,advice,source,source_date</code> — severity is one of <code>contraindicated</code>, <code>major</code>, <code>moderate</code>, <code>minor</code>, <code>unspecified</code>.</p>
+        <p>Numbers: a comma is accepted only as a thousands separator (1,000 or 1,00,000). Quote a value that contains a comma.</p>
+        <h2>What it does not do</h2>
+        <ul>
+          <li>It does not know any interaction, dose, contraindication or price you have not entered.</li>
+          <li>It does not decide whether a substitution may be dispensed, or whether two products are bioequivalent.</li>
+          <li>It does not check pairs inside one combination product, allergies, doses, age, pregnancy, kidney or liver function.</li>
+          <li>It does not connect to the internet, and saves nothing about patients.</li>
+        </ul>
+        <h2>Related Open MSME tools</h2>
+        <ul>
+          <li><a href="https://sreenivas-sadhu-prabhakara.github.io/schedule-h1-sale-register/">Schedule H1 sale register</a></li>
+          <li><a href="https://sreenivas-sadhu-prabhakara.github.io/batch-near-expiry-guardian/">Batch &amp; near-expiry guardian</a></li>
+          <li><a href="https://sreenivas-sadhu-prabhakara.github.io/chronic-refill-reminder/">Chronic refill reminder</a></li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap">
+      <span>Open MSME · open-source tool for MSMEs in India &amp; the Philippines · MIT</span>
+      <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+    </div>
+  </footer>
+
+  <script src="assets/ui.js"></script>
+  <script src="assets/core.js"></script>
+  <script src="assets/engine.js"></script>
+  <script src="assets/app.js"></script>
+</body>
+</html>
