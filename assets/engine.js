@@ -14,10 +14,22 @@
     var ix = { names: {}, mols: {}, inter: {}, pairs: {}, labels: [] };
     function mol(label) { var k = key(label); if (!ix.mols[k]) ix.mols[k] = label; return k; }
     data.products.forEach(function (p) { push(ix.names, key(p.name), p); p.composition.forEach(function (c) { mol(c.molecule); }); });
+    // A record may name a product ("Ecosprin + Warfarin") instead of a molecule. Expand it to the
+    // product's molecules, as a typed line is, or the record is never matched and the pair reads "no record".
+    function sides(name) {
+      var ps = ix.names[key(name)], out = [];
+      if (!ps) return [mol(name)];
+      ps.forEach(function (p) { p.composition.forEach(function (c) { var k = key(c.molecule); if (out.indexOf(k) < 0) out.push(k); }); });
+      return out;
+    }
     data.interactions.forEach(function (x) {
-      var a = mol(x.a), b = mol(x.b);
-      ix.inter[a] = (ix.inter[a] || 0) + 1; ix.inter[b] = (ix.inter[b] || 0) + 1;
-      push(ix.pairs, pairKey(a, b), x);
+      sides(x.a).forEach(function (a) {
+        sides(x.b).forEach(function (b) {
+          if (a === b || (ix.pairs[pairKey(a, b)] || []).indexOf(x) >= 0) return;
+          ix.inter[a] = (ix.inter[a] || 0) + 1; ix.inter[b] = (ix.inter[b] || 0) + 1;
+          push(ix.pairs, pairKey(a, b), x);
+        });
+      });
     });
     var seen = {};
     function label(l) { var k = key(l); if (k && !seen[k]) { seen[k] = 1; ix.labels.push(l); } }
@@ -165,8 +177,20 @@
       if (!C.sameStrength(bk[k], gk[k])) reasons.push("strength of " + bk[k].molecule + " differs: brand " + bk[k].strength + " " + bk[k].unit + ", this " + gk[k].strength + " " + gk[k].unit);
     });
     if (C.formKey(brand.form) !== C.formKey(g.form)) reasons.push('dosage form differs: brand "' + brand.form + '", this "' + g.form + '"');
+    var rb = release(brand), rg = release(g);
+    if (rb !== rg) reasons.push("release type differs: brand " + (rb || "ordinary release") + ", this " + (rg || "ordinary release") + " (read from the name and form)");
     if (C.formKey(brand.packUnit) !== C.formKey(g.packUnit)) reasons.push('pack counted in different units (brand per ' + brand.packUnit + ", this per " + g.packUnit + "), so prices cannot be compared");
     return reasons;
+  }
+
+  // Release type is often only in the name ("Glycomet SR 500") while both forms say "Tablet"; an SR
+  // brand must never be matched to an ordinary tablet. SR and "Sustained Release" are one class here.
+  var EXTENDED = /^(sr|er|xr|cr|mr|xl|pr|la|cd|od|retard|prolonged|sustained|extended|controlled|modified)$/, DELAYED = /^(dr|ec|enteric|delayed|gastro)$/;
+  function release(p) {
+    var w = String(p.name + " " + p.form).toLowerCase().split(/[^a-z0-9]+/), out = [];
+    if (w.some(function (x) { return EXTENDED.test(x); })) out.push("extended/modified release");
+    if (w.some(function (x) { return DELAYED.test(x); })) out.push("delayed release/enteric coated");
+    return out.join(" + ");
   }
 
   // Cost of qty units of each, each rounded half away from zero to the paisa, then subtracted.

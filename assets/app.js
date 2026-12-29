@@ -38,6 +38,12 @@
     renderAll();
     return true;
   }
+  // Another tab of this browser saved: take its data, or this tab would check against a stale copy and
+  // its next save would silently overwrite what the other tab added.
+  window.addEventListener("storage", function (e) {
+    if (e.key !== KEY && e.key !== null) return;
+    data = C.emptyData(); broken = false; storageError(""); load(); renderAll();
+  });
   function storageError(t) { $("storage-error").textContent = t; }
   function copy(d) { return JSON.parse(JSON.stringify(d)); }
 
@@ -110,8 +116,10 @@
           el("p", "from", "from line " + (p.i + 1) + " (" + r.items[p.i].input + ") and line " + (p.j + 1) + " (" + r.items[p.j].input + ")")
         ]);
         p.records.forEach(function (x) {
+          var expanded = [C.key(x.a), C.key(x.b)].sort().join("|") !== [p.a.key, p.b.key].sort().join("|");
           li.appendChild(el("div", "rec sev-" + x.severity, [
             el("p", "sev", C.severity(x.severity).label),
+            expanded ? el("p", null, "Recorded as " + x.a + " + " + x.b + " (a product, expanded to its molecules).") : null,
             el("p", null, x.effect), x.advice ? el("p", null, "Advice: " + x.advice) : null, sourceLine(x)]));
         });
         if (p.state === "not-covered") li.appendChild(el("p", null, p.missing.join(" and ") + (p.missing.length > 1 ? " have" : " has") + " no interaction record in your data, so this pair was not checked."));

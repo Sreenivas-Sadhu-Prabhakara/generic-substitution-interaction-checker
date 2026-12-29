@@ -12,7 +12,7 @@ carefully; it is an aid to your own judgement, not a clinical decision system.
 ## What it does
 
 - **Interactions.** Each typed line is matched to a product or molecule in your data (case, spaces and
-  punctuation ignored). Products expand to all their molecules; every pair of molecules from different
+  punctuation ignored). Products expand to all their molecules, and so does an interaction record entered under a product name; every pair of molecules from different
   lines is looked up. Each pair is reported as **recorded** (with severity, effect, advice, source and
   source date), **not checked** (a molecule that no interaction record mentions), or **no record in your
   data** (both molecules known, this pair not recorded — explicitly *not* evidence of safety). Unrecognised
@@ -20,7 +20,8 @@ carefully; it is an aid to your own judgement, not a clinical decision system.
   arriving from two lines is flagged as a duplicate.
 - **Generic substitute.** For a brand, lists Jan Aushadhi products with exactly the same molecules, the
   same strength of each (unit-converted exactly: 0.5 g = 500 mg; 125 mg/5 ml = 25 mg/ml), the same dosage
-  form and a pack counted in the same unit. Each is priced against the brand for a quantity you choose.
+  form, the same release type read from the name and form (SR/ER/XL and similar never match an ordinary
+  product; delayed-release/enteric-coated is a separate class) and a pack counted in the same unit. Each is priced against the brand for a quantity you choose.
   Products that share a molecule but differ are listed as *not equivalent*, with the reason, and never priced.
 - **Your data.** Add, edit and delete products and interaction records; import them from CSV (this tool's
   own layout, all-or-nothing); download and restore a JSON backup.

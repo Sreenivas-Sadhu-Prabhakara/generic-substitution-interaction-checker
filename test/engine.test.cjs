@@ -303,3 +303,31 @@ test("every <option> has an explicit value and the severity list matches the eng
   for (const s of C.SEVERITIES) assert.ok(page.includes('value="' + s.v + '"'), s.v);
   assert.doesNotMatch(app, /innerHTML\s*=\s*[^"']/); // no data ever goes through innerHTML
 });
+
+// ---------- Review, 29 Dec 2026 ----------
+test("review: a record entered under a product name is matched, typed as the brand or as its molecule", () => {
+  const brandIx = inter({ a: "Coagex", b: "Moleculine", severity: "major", effect: "made-up bleeding" });
+  const cover = inter({ a: "Betazole", b: "Gammadine", severity: "minor" }); // Betazole is covered by another record too
+  const d = data([BRAND, OTHER], [brandIx, cover]);
+  for (const typed of ["Coagex\nFebrinil-650", "Betazole\nMoleculine"]) {
+    const r = E.checkInteractions(typed, d);
+    assert.equal(r.verdict.kind, "recorded", typed + ": " + r.verdict.text);
+    assert.equal(r.pairs[0].records[0], brandIx);
+  }
+  // a combination product expands to every molecule, each pair once
+  const r = E.checkInteractions("Alphacillin\nBetazole", data([COMBO, OTHER], [inter({ a: "Duocillin", b: "Coagex" })]));
+  assert.equal(r.pairs[0].state, "recorded");
+  assert.equal(r.pairs[0].records.length, 1);
+});
+
+test("review: an SR brand is never an exact match for an ordinary tablet, but SR matches Sustained Release", () => {
+  const sr = product({ name: "Metfo SR 500", composition: "Moleculine 500 mg", form: "Tablet" });
+  const plain = product({ kind: "janaushadhi", name: "Moleculine Tablets IP 500 mg", composition: "Moleculine 500 mg", form: "Tablets IP" });
+  const ja = product({ kind: "janaushadhi", name: "Moleculine Sustained Release Tablets IP 500 mg", composition: "Moleculine 500 mg", form: "Tablet" });
+  const s = E.substitutes(sr, data([sr, plain, ja], []));
+  assert.deepEqual(s.exact.map((x) => x.product.name), [ja.name]);
+  assert.equal(s.near.length, 1);
+  assert.match(s.near[0].reasons.join(";"), /release type differs: brand extended\/modified release, this ordinary release/);
+  const ec = product({ name: "Gastrocid EC", composition: "Moleculine 500 mg", form: "Tablet" });
+  assert.equal(E.substitutes(ec, data([ec, ja], [])).exact.length, 0);
+});
